@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Corner</title>
+<style>
+  :root {
+    --bg: #0b0b10;
+    --card: #14141c;
+    --text: #ececf1;
+    --muted: #8b8b9a;
+    --a1: #ff6a2b;
+    --a2: #ffb347;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      radial-gradient(600px 400px at 20% 10%, rgba(255,106,43,.18), transparent),
+      radial-gradient(500px 400px at 85% 90%, rgba(255,179,71,.12), transparent),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { width: 100%; max-width: 560px; text-align: center; }
+  .crab { font-size: 64px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  h1 {
+    font-size: clamp(2.2rem, 7vw, 3.2rem);
+    background: linear-gradient(90deg, var(--a1), var(--a2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 8px 0;
+  }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(255,106,43,.08);
+  }
+  #fact { min-height: 72px; line-height: 1.6; display: grid; place-items: center; }
+  button {
+    margin-top: 18px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #1a0e05;
+    background: linear-gradient(90deg, var(--a1), var(--a2));
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,106,43,.35); }
+  button:active { transform: scale(.97); }
+  .stats { display: flex; gap: 12px; margin-top: 16px; }
+  .stat { flex: 1; padding: 16px; }
+  .num { font-size: 1.8rem; font-weight: 700; color: var(--a2); font-variant-numeric: tabular-nums; }
+  .label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+  footer { margin-top: 24px; font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="crab">🦀</div>
+  <h1>Rust Corner</h1>
+  <p class="sub">Web ini dilayani langsung oleh server Rust (Axum)</p>
+
+  <div class="card">
+    <div id="fact">Klik tombol di bawah buat dapet fakta Rust.</div>
+    <button id="btn">Fakta acak</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat">
+      <div class="num" id="visits">0</div>
+      <div class="label">Total kunjungan</div>
+    </div>
+    <div class="card stat">
+      <div class="num" id="uptime">0s</div>
+      <div class="label">Uptime server</div>
+    </div>
+  </div>
+
+  <footer>Dibuat pakai Rust + Axum + Tokio</footer>
+</main>
+
+<script>
+  const factEl = document.getElementById("fact");
+  const btn = document.getElementById("btn");
+
+  btn.addEventListener("click", async () => {
+    factEl.textContent = "Loading...";
+    try {
+      const res = await fetch("/api/fact");
+      const data = await res.json();
+      factEl.textContent = data.fact;
+    } catch (e) {
+      factEl.textContent = "Gagal ambil data dari server.";
+    }
+  });
+
+  function fmt(s) {
+    if (s < 60) return s + "s";
+    if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s";
+    return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m";
+  }
+
+  async function refreshStats() {
+    try {
+      const res = await fetch("/api/stats");
+      const d = await res.json();
+      document.getElementById("visits").textContent = d.visits;
+      document.getElementById("uptime").textContent = fmt(d.uptime_seconds);
+    } catch (e) {}
+  }
+
+  refreshStats();
+  setInterval(refreshStats, 1000);
+</script>
+</body>
+</html>
